@@ -807,7 +807,20 @@
             'Ecuador', 'Honduras', 'Bolivia', 'Colombia', 'Perú',
             'Paraguay', 'Venezuela', 'Uruguay', 'Brasil', 'España', 'Rumanía'
         ];
-
+        
+        const CANVA_LINKS_BY_CATEGORY = {
+    'Ecuador': 'https://www.canva.com/TU-ENLACE-ECUADOR',
+    'Honduras': '',
+    'Bolivia': '',
+    'Colombia': 'https://www.canva.com/TU-ENLACE-COLOMBIA',
+    'Perú': '',
+    'Paraguay': '',
+    'Venezuela': '',
+    'Uruguay': '',
+    'Brasil': '',
+    'España': '',
+    'Rumanía': ''
+};
         const DEFAULT_PRODUCTS = [
             // Ecuador
             { id: 'ec-1', title: '1.1 Ecuador 2026', category: 'Ecuador', year: 2026, status: 'available', price: '', showPrice: true, image: 'images/camisetas/ecuador-2026-1.jpg', color1: '#FFDD00', color2: '#034EA2', pattern: 'solid', description: 'Camiseta selección Ecuador temporada 2026.' },
@@ -1449,6 +1462,8 @@
             if (!p) return;
             const price = formatPrice(p);
             const isSoon = p.status === 'coming_soon';
+            const canvaUrl = (CANVA_LINKS_BY_CATEGORY[p.category] || '').trim();
+
             document.getElementById('detailModalBody').innerHTML = `
                 <div class="flex flex-col sm:flex-row gap-6 items-center">
                     <div class="w-48 h-48 shrink-0 bg-cream rounded-2xl border border-rose-100 flex items-center justify-center p-4">
@@ -1466,15 +1481,19 @@
                             <button onclick="orderProductWhatsApp('${p.id}')" class="px-5 py-2.5 rounded-full bg-mint hover:bg-emerald-600 text-white font-bold text-sm inline-flex items-center gap-2 cursor-pointer">
                                 <i class="fa-brands fa-whatsapp text-base"></i>Comprar por WhatsApp
                             </button>
-                            <button onclick="closeDetailModal(); openProductModal('${p.id}')" class="px-4 py-2.5 rounded-full bg-cream border border-rose-200 text-cocoa font-bold text-xs cursor-pointer">
-                                Editar
-                            </button>
+                            ${canvaUrl ? `
+                                <a href="${escapeAttr(canvaUrl)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-full bg-blush hover:bg-rose-200 text-raspberry font-bold text-sm inline-flex items-center gap-2 transition-colors">
+                                    <i class="fa-solid fa-images text-base"></i>Ver más fotos
+                                </a>
+                            ` : ''}
                         </div>
                     </div>
                 </div>
             `;
             document.getElementById('detailModal').classList.remove('hidden');
         }
+        }
+        
         function closeDetailModal() {
             document.getElementById('detailModal').classList.add('hidden');
         }
