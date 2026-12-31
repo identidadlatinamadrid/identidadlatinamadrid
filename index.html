@@ -508,12 +508,12 @@
         <!-- =========================================================
              TAB 5: ADMINISTRAR (EDITABLE PANEL & BACKUP)
         ========================================================== -->
-        <section id="tab-admin" class="tab-panel hidden fade-in">
+        <section id="tab-z9x3" class="tab-panel hidden fade-in">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
                         <span class="text-xs font-bold uppercase tracking-wider text-raspberry">Gestión Editable</span>
-                        <h2 class="font-display font-extrabold text-3xl text-cocoa">Panel de Administración</h2>
+                        <h2 class="font-display font-extrabold text-3xl text-cocoa">Panel de Administración <button onclick="logoutAdmin()" class="ml-2 align-middle px-4 py-1.5 rounded-full bg-rose-100 hover:bg-rose-200 text-raspberry font-bold text-xs cursor-pointer"><i class="fa-solid fa-right-from-bracket mr-1"></i>Salir</button></h2>
                         <p class="text-sm text-cocoa/70 mt-1">
                             Todos los cambios se guardan automáticamente en este navegador. Exporta una copia JSON cuando quieras fijarlos en tu repositorio de GitHub.
                         </p>
@@ -1004,6 +1004,10 @@
 
         // Navigation
         function switchTab(tab) {
+             if (tab === 'z9x3' && sessionStorage.getItem('isAdmin') !== '1') {
+                showToast('Acceso restringido.');
+                return;
+            }
             activeTab = tab;
             document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
             document.getElementById(`tab-${tab}`).classList.remove('hidden');
@@ -1016,7 +1020,7 @@
             });
 
             if (tab === 'catalogo') renderCatalog();
-            if (tab === 'admin') renderAdmin();
+            if (tab === 'z9x3') renderAdmin();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -1692,7 +1696,43 @@
             renderAdmin();
             updateSEOJsonLD();
         }
+ // ==================== ADMIN AUTH ====================
+        const ADMIN_HASH = '5dd4f7589ca973b2675e92c17334812a9d2686d3e99c03b768a1de118fe5574a';
 
+        async function sha256Hex(str) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+            return [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function tryAdminLogin() {
+            const pass = prompt('Introduce la contraseña de administrador:');
+            if (!pass) return;
+            const hash = await sha256Hex(pass);
+            if (hash === ADMIN_HASH) {
+                sessionStorage.setItem('isAdmin', '1');
+                showToast('Acceso concedido.');
+                switchTab('z9x3');
+            } else {
+                showToast('Contraseña incorrecta.');
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
+                e.preventDefault();
+                if (sessionStorage.getItem('isAdmin') === '1') {
+                    switchTab('z9x3');
+                } else {
+                    tryAdminLogin();
+                }
+            }
+        });
+
+        function logoutAdmin() {
+            sessionStorage.removeItem('isAdmin');
+            switchTab('inicio');
+            showToast('Sesión cerrada.');
+        }
         window.onload = function () {
             loadState();
             switchTab('inicio');
